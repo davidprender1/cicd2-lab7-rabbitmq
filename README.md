@@ -47,3 +47,52 @@ The event loop allows other tasks to run while an asynchronous function waits fo
 ## Conclusion
 
 I successfully created a FastAPI producer and RabbitMQ consumer, processed orders, tested different prefetch settings, demonstrated competing consumers and added a delivery method to the order messages.
+
+
+---
+
+# CI/CD 2 — Lab 8: RabbitMQ Fanout and Topic Routing
+
+## Lab Overview
+
+In this lab, I used RabbitMQ fanout and topic exchanges to send events to different queues. I tested independent subscribers, routing patterns and an audit queue.
+
+## Lab 8 Questions
+
+**1. What is the difference between two consumers sharing one queue and two subscriber queues bound to a fanout exchange?**
+
+When two consumers share one queue, they compete for messages, so each message goes to one consumer. With a fanout exchange, each bound queue receives its own copy of the message.
+
+**2. When Analytics was stopped, what happened to its Ready count and to Notification processing?**
+
+The Analytics Ready count increased because its listener was stopped. Notification continued processing messages normally. When Analytics restarted, it processed its waiting message.
+
+**3. What is the difference between `order.*` and `order.#`? Give an example that matches one but not the other.**
+
+`order.*` matches exactly one word after `order`, while `order.#` matches zero or more words. For example, `order.created.online` matches `order.#` but not `order.*`.
+
+**4. Why did the `event_listener.py` program work for different queues without new Python code?**
+
+The program uses `sys.argv[1]` to read the queue name from the terminal command. This lets the same listener connect to different queues without changing the Python code.
+
+**5. What is a poison message, and why does dead lettering require a configured route?**
+
+A poison message is a message that repeatedly fails during processing, such as invalid JSON. Dead lettering requires a configured dead-letter exchange and destination queue so rejected messages can be routed somewhere for inspection.
+
+## Lab 8 Conclusion
+
+I successfully created fanout and topic exchanges, tested routing patterns and demonstrated how separate queues receive independent copies of events. I also created an audit subscriber that receives both order and payment events.
+
+## Screenshots
+
+### Fanout Queues
+
+![RabbitMQ Fanout Queues](screenshots/lab8-fanout.png)
+
+### Topic Bindings
+
+The topic bindings were verified using the RabbitMQ
+Management API because the exchange details page
+was not opening correctly.
+
+![RabbitMQ Topic Bindings](screenshots/lab8-topic-bindings.png)
